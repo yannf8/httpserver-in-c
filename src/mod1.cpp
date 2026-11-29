@@ -16,7 +16,11 @@ long raw_write(int fd, const void* buf, size_t n) {
     (void)fd;
     (void)buf;
     (void)n;
-    return kUnimplemented;
+
+
+    //skips the glibc wrapper and direct call on registers
+    //each architecture does it differently
+    return syscall(SYS_write, fd, buf, n);
 }
 
 // 1.1 — short writes are not an error
@@ -26,10 +30,31 @@ ssize_t write_all(int fd, const void* buf, size_t n) {
     //   - errno == EINTR means "a signal interrupted me, nothing was lost" -> retry.
     //   - a return of 0 for n > 0 should not happen on a regular fd; treat it
     //     as an error rather than spinning forever.
-    (void)fd;
-    (void)buf;
-    (void)n;
-    return kUnimplemented;
+
+    const char* p = static_cast<const char*>(buf);
+    size_t currentSent{0};
+
+    while (currentSent < n){
+        ssize_t w = write(fd, p + currentSent, n - currentSent);
+        
+        //classical error, -1
+        if(w < 0) {
+            if(errno == EINTR) continue;
+            else {
+                return -1;
+            }
+        }
+
+        //error rather than spin forever
+        if(w == 0) {
+            return -1;
+        }
+
+        currentSent += static_cast<size_t>(w);
+    }
+
+    return (ssize_t)currentSent;
+
 }
 
 // 1.2 — short reads are not EOF
