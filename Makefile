@@ -54,6 +54,18 @@ endif
 .PHONY: all test integration status list run run-epoll gdb clean help
 .DEFAULT_GOAL := all
 
+# The course is built on Linux-only syscalls (epoll, Linux sendfile, sched_getcpu,
+# /proc, ...). On any other host, stop with a pointer to the container instead of
+# a wall of compiler errors, and without leaving non-Linux objects in build/.
+UNAME_S := $(shell uname -s)
+ifneq ($(UNAME_S),Linux)
+ifneq ($(filter-out clean help,$(or $(MAKECMDGOALS),all)),)
+$(error This course needs Linux and you are on $(UNAME_S). Build inside the dev \
+container instead: `docker compose up -d --build`, then `docker compose exec dev bash` \
+and run make there. See "Running in Docker" in README.md)
+endif
+endif
+
 all: $(BINS)
 
 $(BUILD)/unit_tests: $(TEST_OBJS) $(LIB_OBJS)

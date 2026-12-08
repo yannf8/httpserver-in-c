@@ -88,6 +88,9 @@ listening on 8080 inside, the browser just gets an empty reply.
 
 | situation | what to do |
 | --- | --- |
+| `make` on macOS/Windows stops with "This course needs Linux" | you ran it on the host. Run it inside the container (`docker compose exec dev bash`) |
+| `Cannot connect to the Docker daemon` / `failed to connect to the docker API` | start Docker Desktop (or OrbStack, Colima, ...) first |
+| In the container, linking fails with `file format not recognized` | `build/` holds objects compiled on the host. Run `make clean`, then `make` again in the container |
 | Files in `build/` are owned by root or another user | your host UID is not 1000. Rebuild with `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up -d --build` |
 | Port 8080 on your machine is already taken | change the left side of `"127.0.0.1:8080:8000"` in `compose.yaml`, e.g. `9090`, and browse to that port |
 | `perf` says it has no permission | `perf` needs the host to allow it: run `sudo sysctl kernel.perf_event_paranoid=1` on the host (Linux), or do module 6.6 on a Linux host |
