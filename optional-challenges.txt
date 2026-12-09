@@ -1,0 +1,26 @@
+OPTIONAL CHALLENGES
+===================
+Side quests I noticed along the way. Do them after the main course, in my own time.
+Each one says what to do, why it's worth it, and a hint.
+
+
+[1] Test the error paths of read_full (Module 1, section 1.2)
+-------------------------------------------------------------
+What:  Write tests that cover the r < 0 branch of read_full, which the given tests never reach.
+       a) A real error: call read_full on a bad or closed fd and expect -1 with errno == EBADF.
+       b) EINTR: make read() get interrupted by a signal and check that read_full retries
+          instead of failing.
+
+Why:   All of 1.2 went green while the r < 0 branch was still wrong (it returned
+       currentRead and never retried on EINTR). Green tests only prove that the cases
+       someone thought of work. Learning to test the paths that are hard to reach is
+       the real skill.
+
+Hints: a) man 2 read, ERRORS section. Which fd is guaranteed not to be open?
+       b) Install a SIGALRM handler with sigaction() and leave SA_RESTART out of
+          sa_flags (with SA_RESTART the kernel retries for you and you never see EINTR).
+          Call alarm(1), then read() from the read end of a pipe that nobody writes to.
+          The read blocks, the alarm fires, and read() returns -1/EINTR. Afterwards,
+          how does your test end without hanging forever? (Think about what the
+          signal handler could do to the pipe.)
+       Look at tests/ to see how the existing Module 1 tests are structured.
