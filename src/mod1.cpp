@@ -36,13 +36,12 @@ ssize_t write_all(int fd, const void* buf, size_t n) {
 
     while (currentSent < n){
         ssize_t w = write(fd, p + currentSent, n - currentSent);
-        
+
         //classical error, -1
         if(w < 0) {
             if(errno == EINTR) continue;
-            else {
-                return -1;
-            }
+
+            return -1;
         }
 
         //error rather than spin forever
@@ -53,17 +52,41 @@ ssize_t write_all(int fd, const void* buf, size_t n) {
         currentSent += static_cast<size_t>(w);
     }
 
-    return (ssize_t)currentSent;
+    return static_cast<ssize_t>(currentSent);
 
 }
+//LEARNING:
+//write is buf -> fd, so buf is read only, can be const
+//read is fd -> buf, buf needs to be mutable, no const
+//kinda obvious when you think aboutit but important distinction.
 
 // 1.2 — short reads are not EOF
 ssize_t read_full(int fd, void* buf, size_t n) {
     // TODO(1.2): loop until n bytes are read or read() returns 0 (real EOF).
-    (void)fd;
-    (void)buf;
-    (void)n;
-    return kUnimplemented;
+    char* p = static_cast<char*>(buf);
+
+    size_t currentRead{0};
+    while(currentRead < n){
+
+        ssize_t r = read(fd, p + currentRead, n - currentRead);
+
+        if(r == 0){
+            //read = 0, means EOF
+            return static_cast<ssize_t>(currentRead);
+        }
+
+        if(r < 0){
+            // error, handle the errno
+            if(errno == EINTR) continue;
+
+            return -1;
+
+        }
+
+        currentRead += static_cast<size_t>(r);
+    }
+
+        return static_cast<ssize_t>(currentRead);
 }
 
 // 1.3 — open / read / close without leaking
